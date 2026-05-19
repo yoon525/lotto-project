@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}구매 완료{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center;">
+    <h2>🎉 구매 완료!</h2>
+    <p style="color:#666; margin-bottom:24px;">제 {{ draw.draw_number }}회 ({{ draw.draw_date }}) | 결제금액: <strong>{{ total_price|floatformat:0 }}원</strong></p>
+
+    {% for ticket in tickets %}
+    <div style="background:#f8f9ff; border-radius:12px; padding:16px; margin-bottom:12px; display:inline-block; min-width:300px;">
+        <p style="font-size:12px; color:#888; margin-bottom:8px;">
+            {{ forloop.counter }}번 티켓 | {% if ticket.is_auto %}🎲 자동{% else %}✏️ 수동{% endif %}
+        </p>
+        <div>
+            {% for num in ticket.numbers %}
+                {% if num <= 10 %}<span class="lotto-ball ball-1-10">{{ num }}</span>
+                {% elif num <= 20 %}<span class="lotto-ball ball-11-20">{{ num }}</span>
+                {% elif num <= 30 %}<span class="lotto-ball ball-21-30">{{ num }}</span>
+                {% elif num <= 40 %}<span class="lotto-ball ball-31-40">{{ num }}</span>
+                {% else %}<span class="lotto-ball ball-41-45">{{ num }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div style="margin-top:24px; display:flex; gap:12px; justify-content:center;">
+        <a href="/buy/" class="btn btn-primary">추가 구매</a>
+        <a href="/my-tickets/" class="btn btn-secondary">내 복권 보기</a>
+    </div>
+</div>
+{% endblock %}

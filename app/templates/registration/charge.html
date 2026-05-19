@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}잔액 충전{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 0 auto;">
+    <div class="card">
+        <h2>💳 잔액 충전</h2>
+        <p style="margin-bottom:20px; color:#666;">현재 잔액: <strong style="color:#1a237e; font-size:18px;">{{ user.balance|floatformat:0 }}원</strong></p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>충전 금액 선택</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                    {% for choice in form.amount %}
+                    <label style="display:flex; align-items:center; gap:8px; padding:14px; border:2px solid #e0e0e0; border-radius:10px; cursor:pointer;">
+                        {{ choice.tag }}
+                        <span style="font-weight:bold;">{{ choice.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success" style="width:100%; padding:12px; margin-top:10px;">충전하기</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

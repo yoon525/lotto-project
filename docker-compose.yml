@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: lottodb
+      POSTGRES_USER: lottouser
+      POSTGRES_PASSWORD: lottopass123
+    networks:
+      - lotto_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lottouser -d lottodb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    volumes:
+      - ./app:/app
+      - static_volume:/app/staticfiles
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=django-secret-key-change-in-production
+      - DB_NAME=lottodb
+      - DB_USER=lottouser
+      - DB_PASSWORD=lottopass123
+      - DB_HOST=db
+      - DB_PORT=5432
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - lotto_net
+    command: sh -c "python manage.py makemigrations accounts && python manage.py makemigrations lotto && python manage.py migrate && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2"
+
+  nginx:
+    image: nginx:1.25-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_volume:/app/staticfiles:ro
+    depends_on:
+      - web
+    networks:
+      - lotto_net
+
+volumes:
+  postgres_data:
+  static_volume:
+
+networks:
+  lotto_net:
+    driver: bridge

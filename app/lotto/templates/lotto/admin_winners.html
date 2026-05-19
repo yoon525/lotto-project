@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}당첨 내역{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2>🏆 당첨 내역 (총 지급: {{ total_prize|floatformat:0 }}원)</h2>
+        <a href="/admin-panel/" class="btn btn-secondary">← 대시보드</a>
+    </div>
+
+    <form method="get" style="margin-bottom:16px; display:flex; gap:10px; align-items:center;">
+        <select name="draw" class="form-control" style="max-width:200px;">
+            <option value="">전체 회차</option>
+            {% for draw in draws %}
+            <option value="{{ draw.id }}" {% if draw_id == draw.id|stringformat:"s" %}selected{% endif %}>
+                {{ draw.draw_number }}회 ({{ draw.draw_date }})
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">조회</button>
+    </form>
+
+    {% if winners %}
+    <table>
+        <thead>
+            <tr>
+                <th>등수</th>
+                <th>당첨자</th>
+                <th>회차</th>
+                <th>당첨번호</th>
+                <th>당첨금</th>
+                <th>구매일시</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in winners %}
+            <tr>
+                <td><span class="badge badge-{{ ticket.prize_rank }}">{{ ticket.prize_rank }}등</span></td>
+                <td>{{ ticket.user.username }}</td>
+                <td>{{ ticket.draw.draw_number }}회</td>
+                <td style="font-size:13px;">{{ ticket.numbers }}</td>
+                <td style="font-weight:bold; color:#c62828;">{{ ticket.prize_amount|floatformat:0 }}원</td>
+                <td style="font-size:13px; color:#666;">{{ ticket.purchased_at|date:"Y/m/d H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center; padding:40px; color:#999;">
+        <p style="font-size:48px;">🏆</p>
+        <p style="margin-top:12px;">당첨 내역이 없습니다.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}로그인{% endblock %}
+
+{% block content %}
+<div style="max-width: 420px; margin: 0 auto;">
+    <div class="card">
+        <h2>🔐 로그인</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>아이디</label>
+                <input type="text" name="username" class="form-control" placeholder="아이디 입력" required>
+            </div>
+            <div class="form-group">
+                <label>비밀번호</label>
+                <input type="password" name="password" class="form-control" placeholder="비밀번호 입력" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding: 12px;">로그인</button>
+        </form>
+        <p style="text-align:center; margin-top:16px; font-size:14px; color:#666;">
+            계정이 없으신가요? <a href="/accounts/signup/" style="color:#1a237e; font-weight:bold;">회원가입</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

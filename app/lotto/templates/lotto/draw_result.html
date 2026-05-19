@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ draw.draw_number }}회 당첨결과{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🏆 제 {{ draw.draw_number }}회 당첨결과 ({{ draw.draw_date }})</h2>
+    <div style="text-align:center; padding:24px 0;">
+        <p style="color:#666; margin-bottom:12px;">당첨번호</p>
+        <div>
+            {% for num in draw.winning_numbers %}
+                {% if num <= 10 %}<span class="lotto-ball ball-1-10">{{ num }}</span>
+                {% elif num <= 20 %}<span class="lotto-ball ball-11-20">{{ num }}</span>
+                {% elif num <= 30 %}<span class="lotto-ball ball-21-30">{{ num }}</span>
+                {% elif num <= 40 %}<span class="lotto-ball ball-31-40">{{ num }}</span>
+                {% else %}<span class="lotto-ball ball-41-45">{{ num }}</span>
+                {% endif %}
+            {% endfor %}
+            <span style="margin:0 8px; color:#999; font-weight:bold;">+</span>
+            <span class="lotto-ball ball-bonus">{{ draw.bonus_number }}</span>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>등수</th>
+                <th>당첨 조건</th>
+                <th>당첨금</th>
+                <th>당첨자 수</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="badge badge-1">1등</span></td>
+                <td>6개 일치</td>
+                <td>20억 원</td>
+                <td>{{ stats.1 }}명</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-2">2등</span></td>
+                <td>5개 + 보너스 일치</td>
+                <td>6,000만 원</td>
+                <td>{{ stats.2 }}명</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-3">3등</span></td>
+                <td>5개 일치</td>
+                <td>150만 원</td>
+                <td>{{ stats.3 }}명</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-4">4등</span></td>
+                <td>4개 일치</td>
+                <td>5만 원</td>
+                <td>{{ stats.4 }}명</td>
+            </tr>
+            <tr>
+                <td><span class="badge badge-5">5등</span></td>
+                <td>3개 일치</td>
+                <td>5,000원</td>
+                <td>{{ stats.5 }}명</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<a href="/" class="btn btn-secondary">← 홈으로</a>
+{% endblock %}

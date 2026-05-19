@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}판매 내역{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2>📊 판매 내역 (총 {{ total }}장)</h2>
+        <a href="/admin-panel/" class="btn btn-secondary">← 대시보드</a>
+    </div>
+
+    <form method="get" style="margin-bottom:16px; display:flex; gap:10px; align-items:center;">
+        <select name="draw" class="form-control" style="max-width:200px;">
+            <option value="">전체 회차</option>
+            {% for draw in draws %}
+            <option value="{{ draw.id }}" {% if draw_id == draw.id|stringformat:"s" %}selected{% endif %}>
+                {{ draw.draw_number }}회 ({{ draw.draw_date }})
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">조회</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>구매자</th>
+                <th>회차</th>
+                <th>선택번호</th>
+                <th>구분</th>
+                <th>구매일시</th>
+                <th>결과</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>{{ ticket.user.username }}</td>
+                <td>{{ ticket.draw.draw_number }}회</td>
+                <td style="font-size:13px;">{{ ticket.numbers }}</td>
+                <td>{% if ticket.is_auto %}🎲 자동{% else %}✏️ 수동{% endif %}</td>
+                <td style="font-size:13px; color:#666;">{{ ticket.purchased_at|date:"Y/m/d H:i" }}</td>
+                <td>
+                    {% if not ticket.draw.is_drawn %}<span class="badge badge-none">추첨전</span>
+                    {% elif not ticket.is_checked %}<span class="badge badge-none">미확인</span>
+                    {% elif ticket.prize_rank == 0 %}<span class="badge badge-0">낙첨</span>
+                    {% else %}<span class="badge badge-{{ ticket.prize_rank }}">{{ ticket.prize_rank }}등</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

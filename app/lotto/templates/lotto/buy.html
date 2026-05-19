@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}복권 구매{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🎫 복권 구매 - 제 {{ draw.draw_number }}회 ({{ draw.draw_date }})</h2>
+    <p style="color:#666; margin-bottom:20px;">보유 잔액: <strong style="color:#1a237e;">{{ user.balance|floatformat:0 }}원</strong> | 1장 가격: <strong>1,000원</strong></p>
+
+    <div style="display:flex; gap:10px; margin-bottom:24px;">
+        <button onclick="showTab('auto')" id="tab-auto" class="btn btn-primary">🎲 자동번호</button>
+        <button onclick="showTab('manual')" id="tab-manual" class="btn btn-secondary">✏️ 수동번호</button>
+    </div>
+
+    <div id="auto-section">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="auto">
+            <div class="form-group">
+                <label>구매 수량 (최대 10장)</label>
+                <select name="count" class="form-control" style="max-width:200px;">
+                    <option value="1">1장 - 1,000원</option>
+                    <option value="2">2장 - 2,000원</option>
+                    <option value="3">3장 - 3,000원</option>
+                    <option value="4">4장 - 4,000원</option>
+                    <option value="5">5장 - 5,000원</option>
+                    <option value="6">6장 - 6,000원</option>
+                    <option value="7">7장 - 7,000원</option>
+                    <option value="8">8장 - 8,000원</option>
+                    <option value="9">9장 - 9,000원</option>
+                    <option value="10">10장 - 10,000원</option>
+                </select>
+            </div>
+            <div style="background:#e8f5e9; padding:14px; border-radius:8px; margin-bottom:16px;">
+                <p style="color:#2e7d32; font-size:14px;">✅ 컴퓨터가 1~45 중 6개 번호를 자동으로 선택합니다.</p>
+            </div>
+            <button type="submit" class="btn btn-success" style="padding:12px 32px;">구매하기</button>
+        </form>
+    </div>
+
+    <div id="manual-section" style="display:none;">
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="mode" value="manual">
+            <div class="form-group">
+                <label>번호 선택 (6개 선택)</label>
+                <p style="color:#888; font-size:13px; margin-bottom:12px;">선택한 번호: <span id="selected-count">0</span>/6</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    {% for num in number_range %}
+                    <label style="cursor:pointer;">
+                        <input type="checkbox" name="numbers" value="{{ num }}" style="display:none;" onchange="toggleBall(this, {{ num }})">
+                        <span id="ball-{{ num }}" style="display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; border:2px solid #ddd; font-weight:bold; font-size:14px; cursor:pointer; background:white;">
+                            {{ num }}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success" style="padding:12px 32px;" id="manual-submit" disabled>구매하기 (1,000원)</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function showTab(tab) {
+    document.getElementById('auto-section').style.display = tab === 'auto' ? 'block' : 'none';
+    document.getElementById('manual-section').style.display = tab === 'manual' ? 'block' : 'none';
+    document.getElementById('tab-auto').className = 'btn ' + (tab === 'auto' ? 'btn-primary' : 'btn-secondary');
+    document.getElementById('tab-manual').className = 'btn ' + (tab === 'manual' ? 'btn-primary' : 'btn-secondary');
+}
+
+let selectedCount = 0;
+
+function getBallColor(num) {
+    if (num <= 10) return '#f9a825';
+    if (num <= 20) return '#42a5f5';
+    if (num <= 30) return '#ef5350';
+    if (num <= 40) return '#9e9e9e';
+    return '#66bb6a';
+}
+
+function toggleBall(checkbox, num) {
+    const ball = document.getElementById('ball-' + num);
+    if (checkbox.checked) {
+        if (selectedCount >= 6) { checkbox.checked = false; return; }
+        selectedCount++;
+        ball.style.background = getBallColor(num);
+        ball.style.color = 'white';
+        ball.style.borderColor = getBallColor(num);
+    } else {
+        selectedCount--;
+        ball.style.background = 'white';
+        ball.style.color = '#333';
+        ball.style.borderColor = '#ddd';
+    }
+    document.getElementById('selected-count').textContent = selectedCount;
+    document.getElementById('manual-submit').disabled = selectedCount !== 6;
+}
+</script>
+{% endblock %}

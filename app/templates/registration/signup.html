@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}회원가입{% endblock %}
+
+{% block content %}
+<div style="max-width: 420px; margin: 0 auto;">
+    <div class="card">
+        <h2>✏️ 회원가입</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <p style="color:red; font-size:13px; margin-top:4px;">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">가입하기</button>
+        </form>
+        <p style="text-align:center; margin-top:16px; font-size:14px; color:#666;">
+            이미 계정이 있으신가요? <a href="/accounts/login/" style="color:#1a237e; font-weight:bold;">로그인</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
